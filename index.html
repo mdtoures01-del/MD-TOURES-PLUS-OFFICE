@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>MD TOURES PLUS OFFICE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#101827;color:white}
+header{background:#17243a;padding:22px 18px}
+header h2{margin:0;color:#55c5ff}
+header p{color:#b8c5d8;margin-bottom:0}
+main{padding:18px;max-width:650px;margin:auto}
+.card{background:#1c2b42;padding:18px;border-radius:13px;margin:14px 0}
+h3{color:#55c5ff}
+button{background:#168bd1;color:white;border:0;padding:12px 17px;border-radius:8px;margin:5px;cursor:pointer}
+input,textarea{width:100%;padding:13px;border:1px solid #43536c;border-radius:8px;background:#101827;color:white;margin:8px 0}
+textarea{min-height:100px}
+nav{display:flex;flex-wrap:wrap;gap:5px}
+.note{background:#293b55;padding:12px;margin:10px 0;border-radius:8px}
+small{color:#a9bdd5}
+</style>
+</head>
+<body>
+
+<header>
+<h2>MD TOURES PLUS OFFICE</h2>
+<p>Your Work, Our Duty</p>
+</header>
+
+<main>
+<div class="card">
+<h3>Welcome / Karibu</h3>
+<p>Your personal office management system.</p>
+<p>Manage your work from one place.</p>
+</div>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('notes')">Notes</button>
+<button onclick="show('tasks')">Tasks</button>
+</nav>
+
+<section id="home" class="card">
+<h3>Dashboard</h3>
+<p>Welcome to MD TOURES PLUS OFFICE.</p>
+<p>Manage your notes and daily activities.</p>
+<p id="count">Saved notes: 0</p>
+</section>
+
+<section id="notes" class="card" hidden>
+<h3>My Notes / Notes Zangu</h3>
+<input id="title" placeholder="Note title / Kichwa">
+<textarea id="content" placeholder="Write your notes here..."></textarea>
+<button onclick="saveNote()">Save Note</button>
+<div id="notesList"></div>
+</section>
+
+<section id="tasks" class="card" hidden>
+<h3>My Tasks / Kazi Zangu</h3>
+<input id="taskInput" placeholder="Enter a task...">
+<button onclick="addTask()">Add Task</button>
+<div id="taskList"></div>
+</section>
+
+<div class="card">
+<small>MD TOURES PLUS OFFICE © 2026</small>
+</div>
+</main>
+
+<script>
+let notes=JSON.parse(localStorage.getItem('mdnotes')||'[]');
+let tasks=JSON.parse(localStorage.getItem('mdtasks')||'[]');
+
+function show(page){
+['home','notes','tasks'].forEach(id=>{
+document.getElementById(id).hidden=id!==page;
+});
+}
+
+function saveNote(){
+let t=document.getElementById('title').value.trim();
+let c=document.getElementById('content').value.trim();
+if(!t||!c){alert('Fill in all fields');return;}
+notes.push({title:t,content:c});
+localStorage.setItem('mdnotes',JSON.stringify(notes));
+document.getElementById('title').value='';
+document.getElementById('content').value='';
+renderNotes();
+}
+
+function renderNotes(){
+let box=document.getElementById('notesList');
+box.innerHTML='';
+notes.forEach((n,i)=>{
+let div=document.createElement('div');
+div.className='note';
+let h=document.createElement('strong');
+h.textContent=n.title;
+let p=document.createElement('p');
+p.textContent=n.content;
+let b=document.createElement('button');
+b.textContent='Delete';
+b.onclick=()=>{notes.splice(i,1);localStorage.setItem('mdnotes',JSON.stringify(notes));renderNotes();};
+div.append(h,p,b);
+box.appendChild(div);
+});
+document.getElementById('count').textContent='Saved notes: '+notes.length;
+}
+
+function addTask(){
+let value=document.getElementById('taskInput').value.trim();
+if(!value)return;
+tasks.push(value);
+localStorage.setItem('mdtasks',JSON.stringify(tasks));
+document.getElementById('taskInput').value='';
+renderTasks();
+}
+
+function renderTasks(){
+let box=document.getElementById('taskList');
+box.innerHTML='';
+tasks.forEach((t,i)=>{
+let div=document.createElement('div');
+div.className='note';
+let p=document.createElement('span');
+p.textContent=t;
+let b=document.createElement('button');
+b.textContent='Delete';
+b.onclick=()=>{tasks.splice(i,1);localStorage.setItem('mdtasks',JSON.stringify(tasks));renderTasks();};
+div.append(p,b);
+box.appendChild(div);
+});
+}
+
+renderNotes();
+renderTasks();
+</script>
+</body>
+</html>
